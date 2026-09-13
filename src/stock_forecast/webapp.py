@@ -81,7 +81,7 @@ config.ensure_dirs()
 
 try:
     with st.spinner(f"Getting {config.ticker}'s history..."):
-        raw = fetch_price_history(config.ticker, config.start, config.end)
+        raw = fetch_price_history(config.ticker, config.start, config.end, refresh=True)
 
     with st.spinner("Looking for patterns..."):
         features = build_features(raw, horizon=config.horizon)
