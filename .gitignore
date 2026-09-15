@@ -21,3 +21,6 @@ reports/figures/
 
 # Mac junk
 .DS_Store
+
+# Local tool config
+.claude/
