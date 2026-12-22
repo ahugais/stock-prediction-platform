@@ -29,7 +29,14 @@ def walk_forward_validate(
     model_factory: Callable[[], ForecastModel],
     min_train_size: int = 252,
     retrain_every: int = 21,
+    horizon: int = 1,
 ) -> tuple[pd.DataFrame, dict[str, float]]:
+    """Walk forward through `df`, training only on what was known at the time.
+
+    `horizon` is how many rows ahead `target_col` looks. The last `horizon - 1`
+    rows before each test window are left out of training, because their targets
+    depend on prices from inside that window.
+    """
     df = df.sort_index()
     n = len(df)
 
@@ -40,11 +47,17 @@ def walk_forward_validate(
             "Choose a longer date range or a smaller --min-train-size."
         )
 
+    if horizon > effective_min_train:
+        raise ValueError(
+            f"A horizon of {horizon} leaves no rows to train on with a training window of "
+            f"{effective_min_train}. Choose a shorter horizon or a longer date range."
+        )
+
     records: list[dict] = []
     start = effective_min_train
     while start < n:
         end = min(start + retrain_every, n)
-        train, test = df.iloc[:start], df.iloc[start:end]
+        train, test = df.iloc[: start - horizon + 1], df.iloc[start:end]
 
         model = model_factory()
         model.fit(train[feature_cols], train[target_col])

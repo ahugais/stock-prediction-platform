@@ -95,6 +95,7 @@ try:
             model_factory=lambda: get_model(model_name, **model_params),
             min_train_size=config.min_train_size,
             retrain_every=config.retrain_every,
+            horizon=config.horizon,
         )
 
     with st.spinner(f"Predicting the next {future_days} days..."):
