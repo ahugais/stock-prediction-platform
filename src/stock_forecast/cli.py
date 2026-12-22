@@ -82,6 +82,7 @@ def run(
         model_factory=lambda: get_model(model, **model_params),
         min_train_size=min_train_size,
         retrain_every=retrain_every,
+        horizon=horizon,
     )
 
     console.print(f"[bold]Forecasting[/bold] the next {future_days} trading days...")
