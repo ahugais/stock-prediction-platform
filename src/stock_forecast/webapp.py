@@ -100,7 +100,7 @@ try:
 
     with st.spinner(f"Predicting the next {future_days} days..."):
         forecast = forecast_future(raw, model_name, model_params, future_days)
-        forecast = add_uncertainty_bounds(forecast, daily_error=metrics["mae"])
+        forecast = add_uncertainty_bounds(forecast, error=metrics["mae"], error_horizon=config.horizon)
 
     with st.spinner("Drawing the charts..."):
         figures = build_figures(features, predictions, config.ticker, raw=raw, forecast_df=forecast)

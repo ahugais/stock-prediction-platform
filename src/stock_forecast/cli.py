@@ -87,7 +87,7 @@ def run(
 
     console.print(f"[bold]Forecasting[/bold] the next {future_days} trading days...")
     forecast = forecast_future(raw, model, model_params, future_days)
-    forecast = add_uncertainty_bounds(forecast, daily_error=metrics["mae"])
+    forecast = add_uncertainty_bounds(forecast, error=metrics["mae"], error_horizon=horizon)
 
     console.print("[bold]Generating visualizations[/bold]...")
     figures = build_figures(features, predictions, config.ticker, raw=raw, forecast_df=forecast)

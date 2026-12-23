@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from stock_forecast.forecast import add_uncertainty_bounds, forecast_future
 
@@ -55,10 +56,23 @@ def test_add_uncertainty_bounds_widen_further_into_the_future():
         index=pd.bdate_range("2024-01-02", periods=4),
     )
 
-    bounded = add_uncertainty_bounds(forecast, daily_error=0.01)
+    bounded = add_uncertainty_bounds(forecast, error=0.01)
 
     widths = bounded["upper_bound"] - bounded["lower_bound"]
     assert widths.is_monotonic_increasing
     np.testing.assert_allclose(
         (bounded["upper_bound"] + bounded["lower_bound"]) / 2, bounded["predicted_close"]
     )
+
+
+def test_add_uncertainty_bounds_matches_a_multi_day_error_on_that_day():
+    forecast = pd.DataFrame(
+        {"predicted_close": [100.0] * 6},
+        index=pd.bdate_range("2024-01-02", periods=6),
+    )
+
+    bounded = add_uncertainty_bounds(forecast, error=0.05, error_horizon=5)
+
+    spread = bounded["upper_bound"] - bounded["predicted_close"]
+    assert spread.iloc[4] == pytest.approx(5.0)
+    assert spread.iloc[0] == pytest.approx(5.0 / np.sqrt(5))

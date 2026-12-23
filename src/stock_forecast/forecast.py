@@ -38,9 +38,15 @@ def forecast_future(raw: pd.DataFrame, model_name: str, model_params: dict, futu
     return pd.DataFrame(rows).set_index("date")
 
 
-def add_uncertainty_bounds(forecast: pd.DataFrame, daily_error: float) -> pd.DataFrame:
-    """Widen the band around each predicted price by sqrt(days ahead)."""
+def add_uncertainty_bounds(forecast: pd.DataFrame, error: float, error_horizon: int = 1) -> pd.DataFrame:
+    """Widen the band around each predicted price by sqrt(days ahead).
+
+    `error` is the typical return error of a prediction made `error_horizon` days
+    ahead. It is scaled down to a one-day error first, so an error measured over
+    5 days gives a band of exactly that size on day 5.
+    """
     out = forecast.copy()
+    daily_error = error / np.sqrt(error_horizon)
     days_ahead = np.arange(1, len(out) + 1)
     spread = out["predicted_close"] * daily_error * np.sqrt(days_ahead)
     out["lower_bound"] = out["predicted_close"] - spread
