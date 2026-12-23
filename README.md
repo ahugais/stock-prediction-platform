@@ -84,6 +84,7 @@ src/stock_forecast/
         linear.py          linear regression
         random_forest.py   random forest
 tests/
+    test_cli.py         the whole command, start to finish, with fake prices
     test_fetch.py       caching, without hitting the real network
     test_features.py    indicator math, and checking nothing leaks future data
     test_backtest.py    the walk-forward splitting and metric math
