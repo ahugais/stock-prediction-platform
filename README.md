@@ -88,6 +88,7 @@ tests/
     test_features.py    indicator math, and checking nothing leaks future data
     test_backtest.py    the walk-forward splitting and metric math
     test_forecast.py    the future-projection logic and uncertainty bounds
+    test_webapp.py      the website, start to finish, with fake prices
 ```
 
 ## Tests
